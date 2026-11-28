@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const port = Number(process.env.PORT || 10000);
-const mime = { ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".svg":"image/svg+xml", ".png":"image/png", ".webp":"image/webp", ".mp4":"video/mp4" };
+const mime = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".svg":"image/svg+xml", ".png":"image/png", ".webp":"image/webp", ".mp4":"video/mp4" };
 
 const html = (title, body) => `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -22,7 +22,7 @@ ${shell()}
 <main>
 <section class="hero">
 <div class="scroll-scene"><div class="moon"></div><div class="scroll"><div class="roller"></div><div class="paper"><div class="inkline one"></div><div class="inkline two"></div><div class="redseal">東</div></div><div class="roller bottom"></div></div></div>
-<div class="hero-copy"><p class="eyebrow">THE EASTERN TALISMAN ARCHIVE</p><h1 data-en="A quieter kind of archive" data-zh="东方符箓的数字典藏">东方符箓的数字典藏</h1><p data-en="A considered digital collection of traditional talisman imagery, presented with clarity and care." data-zh="以清晰、克制的方式，呈现传统符箓图样及其民俗用途。">以清晰、克制的方式，呈现传统符箓图样及其民俗用途。</p><a class="cta" href="#collection" data-en="Enter the archive ↗" data-zh="进入典藏 ↗">进入典藏 ↗</a></div>
+<div class="hero-copy"><p class="eyebrow">THE EASTERN TALISMAN ARCHIVE</p><h1 data-en="A quieter kind of archive" data-zh="东方符箓的数字典藏">东方符箓的数字典藏</h1><p data-en="A considered digital collection of traditional talisman imagery, presented with clarity and care." data-zh="以清晰、克制的方式，呈现传统符箓图样及其民俗用途。">以清晰、克制的方式，呈现传统符箓图样及其民俗用途。</p><a class="cta" href="#collection" data-en="Enter the archive ↗" data-zh="进入典藏 ↗">进入典藏 ↗</a><a class="cta preview-link" href="/collection-preview.html" data-en="English collection preview" data-zh="English collection preview">English collection preview</a></div>
 <div class="hero-foot"><span>01 / THE COLLECTION</span><span>SCROLL TO EXPLORE</span></div>
 </section>
 <section id="about" class="intro"><p class="eyebrow">IMAGE · MEANING · DIGITAL EDITION</p><h2 data-en="Every mark has a context." data-zh="每一张图样，都有它的传统语境。">每一张图样，都有它的传统语境。</h2><p data-en="Each design is presented individually, with its name, customary purpose and associated concern. Bilingual editions are prepared for viewing, collecting and home printing." data-zh="每张图样独立展示名称、传统作用与对应事物，并以中英文整理，供浏览、收藏与自行打印。">每张图样独立展示名称、传统作用与对应事物，并以中英文整理，供浏览、收藏与自行打印。</p></section>
