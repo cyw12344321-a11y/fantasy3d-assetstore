@@ -18,11 +18,29 @@ const shell = (active="") => `
 <header class="nav"><a class="brand" href="/"><span class="seal">東</span><span><b>東方符藏</b><small>THE EASTERN TALISMAN ARCHIVE</small></span></a>
 <nav><a href="/#collection">典藏 / Collection</a><a href="/#about">关于 / About</a><button id="language" type="button">EN / 中文</button></nav></header>`;
 
+const featuredEditions = [
+  { id: "ET-001", plate: "ET-001", zh: "和合符", en: "Harmony Talisman", copy: "A slender column of characters from a design traditionally associated with harmony." },
+  { id: "ET-004", plate: "ET-004", zh: "震雷符", en: "Thunder Talisman", copy: "Rounded loops meet angular rising strokes in this thunder-themed design." },
+  { id: "ET-008", plate: "ET-008-A", zh: "护坛符式", en: "Altar-Guarding Talisman", copy: "Discover five related ritual forms across two source pages." },
+  { id: "ET-014", plate: "ET-014-A", zh: "追神符", en: "Spirit-Summoning Talisman", copy: "Compare two historical versions from separate pages of the same volume." },
+  { id: "ET-022", plate: "ET-022", zh: "太陽符", en: "Sun Talisman", copy: "Small circles and horizontal bands give this solar design its rhythm." },
+  { id: "ET-023", plate: "ET-023", zh: "太陰符", en: "Moon Talisman", copy: "A lunar design to explore alongside its solar counterpart." },
+];
+
+const featuredCard = ({ id, plate, zh, en, copy }) => `
+<article class="featured-edition">
+  <a href="/collection-preview.html#${id}">
+    <div class="featured-image"><img src="/collection-images/${plate}.webp" alt="" loading="lazy" decoding="async"></div>
+    <div class="featured-caption"><span class="featured-id">${id}</span><h3 data-en="${en}" data-zh="${zh}">${zh}</h3><span class="featured-title-en" lang="en">${en}</span></div>
+  </a>
+  <p lang="en">${copy}</p>
+</article>`;
+
 const home = () => html("东方符藏 | The Eastern Talisman Archive", `
 ${shell()}
 <main>
 <section class="hero">
-<div class="hero-copy"><p class="eyebrow">THE EASTERN TALISMAN ARCHIVE</p><h1 data-en="A quieter kind of archive" data-zh="东方符箓的数字典藏">东方符箓的数字典藏</h1><p data-en="A considered digital collection of traditional talisman imagery, presented with clarity and care." data-zh="以清晰、克制的方式，呈现传统符箓图样及其民俗用途。">以清晰、克制的方式，呈现传统符箓图样及其民俗用途。</p><a class="cta hero-catalogue" href="/collection-preview.html" data-en="Browse all 30 editions ↗" data-zh="浏览 30 件典藏 ↗">浏览 30 件典藏 ↗</a></div>
+<div class="hero-copy"><p class="eyebrow">THE EASTERN TALISMAN ARCHIVE</p><h1 data-en="The art of Chinese talismans" data-zh="东方符箓的数字典藏">东方符箓的数字典藏</h1><p data-en="Explore traditional Chinese talisman designs through details from the source scans. Open any entry to see the artwork up close and trace it back to its page." data-zh="从古籍原始扫描走近传统符箓。打开图样可放大查看，并追溯到出处。">从古籍原始扫描走近传统符箓。打开图样可放大查看，并追溯到出处。</p><a class="cta hero-catalogue" href="#collection" data-en="Explore the artwork ↓" data-zh="查看首页符图 ↓">查看首页符图 ↓</a><a class="cta hero-catalogue" href="/collection-preview.html" data-en="Browse all 30 editions ↗" data-zh="浏览 30 件典藏 ↗">浏览 30 件典藏 ↗</a></div>
 <div class="hero-film">
 <picture aria-hidden="true"><source media="(max-width: 760px)" srcset="/hero-media/archive-film-mobile-poster.webp"><img src="/hero-media/archive-film-poster.webp" fetchpriority="high" alt=""></picture>
 <video id="archive-film" aria-hidden="true" muted playsinline preload="none" disablepictureinpicture
@@ -30,11 +48,15 @@ ${shell()}
 <button id="archive-film-toggle" type="button" aria-controls="archive-film" data-en="Play animation" data-zh="播放动画" hidden>播放动画</button>
 </div>
 </section>
+<section id="collection" class="collection featured-collection">
+  <div class="featured-heading"><h2 data-en="From the archive" data-zh="精选符图">精选符图</h2><a href="/collection-preview.html" data-en="View all 30 editions ↗" data-zh="查看全部 30 件 ↗">查看全部 30 件 ↗</a></div>
+  <div class="featured-grid">${featuredEditions.map(featuredCard).join("")}</div>
+</section>
 <section id="about" class="intro"><p class="eyebrow">IMAGE · MEANING · DIGITAL EDITION</p><h2 data-en="Every mark has a context." data-zh="每一张图样，都有它的传统语境。">每一张图样，都有它的传统语境。</h2><p data-en="Each design is presented individually, with its name, customary purpose and associated concern. Bilingual editions are prepared for viewing, collecting and home printing." data-zh="每张图样独立展示名称、传统作用与对应事物，并以中英文整理，供浏览、收藏与自行打印。">每张图样独立展示名称、传统作用与对应事物，并以中英文整理，供浏览、收藏与自行打印。</p></section>
-<section id="collection" class="collection"><div class="section-top"><div><p class="eyebrow">THE DIGITAL CABINET</p><h2 data-en="The collection" data-zh="符箓典藏">符箓典藏</h2></div><span id="count">目录核验中 / INDEX REVIEW</span></div>
+<details class="collection reference-catalogue"><summary data-en="Historical reference index" data-zh="古籍候选索引">古籍候选索引</summary><div class="section-top"><span id="count">目录核验中 / INDEX REVIEW</span></div>
 <div class="filters"><button data-filter="All" class="selected">全部 / All</button><button data-filter="Protection">护佑 / Protection</button><button data-filter="Wellbeing">安康 / Wellbeing</button><button data-filter="Ritual">仪式 / Ritual</button><button data-filter="Communication">和合 / Harmony</button><button data-filter="Symbolic">象征 / Symbolic</button></div>
 <div id="catalog" class="grid"><div class="loading">正在载入典藏目录…</div></div>
-<p class="notice" data-en="Traditional-purpose descriptions reflect customary beliefs and do not imply scientifically established effects. No item is offered for sale until its original image, wording, rights and print file have been verified." data-zh="传统作用描述反映民俗信仰，不代表经科学验证的效果。原始图样、文字、权利和打印文件完成核验前，不开放销售。">传统作用描述反映民俗信仰，不代表经科学验证的效果。原始图样、文字、权利和打印文件完成核验前，不开放销售。</p></section>
+<p class="notice" data-en="Traditional-purpose descriptions reflect customary beliefs and do not imply scientifically established effects. No item is offered for sale until its original image, wording, rights and print file have been verified." data-zh="传统作用描述反映民俗信仰，不代表经科学验证的效果。原始图样、文字、权利和打印文件完成核验前，不开放销售。">传统作用描述反映民俗信仰，不代表经科学验证的效果。原始图样、文字、权利和打印文件完成核验前，不开放销售。</p></details>
 <section class="steps"><p class="eyebrow">DIGITAL EDITIONS</p><h2 data-en="Browse. Understand. Print." data-zh="浏览。了解。自行打印。">浏览。了解。自行打印。</h2><div class="stepgrid"><article><i>01</i><h3>选择图样 / Choose</h3><p>查看名称、传统作用和针对事物。</p></article><article><i>02</i><h3>获取电子版 / Download</h3><p>核验完成后开放高清 PDF 与图像下载。</p></article><article><i>03</i><h3>自行打印 / Print</h3><p>提供纸张尺寸及打印说明，不邮寄实体商品。</p></article></div></section>
 </main><footer><a class="brand" href="/"><span class="seal">東</span><span><b>東方符藏</b><small>THE EASTERN TALISMAN ARCHIVE</small></span></a><span>© 2026 EASTERN TALISMAN ARCHIVE</span><span>Digital editions only</span></footer>`,
 "<link rel=\"stylesheet\" href=\"/hero.css\"><script src=\"/hero-motion.js\" defer></script>");

@@ -101,3 +101,130 @@
     max-width: 440px;
   }
 }
+
+.hero-catalogue + .hero-catalogue {
+  margin-left: 18px;
+}
+
+.featured-collection {
+  padding: clamp(38px, 6vw, 88px) clamp(22px, 6vw, 100px);
+  scroll-margin-top: 18px;
+}
+
+.featured-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 26px;
+  margin-bottom: 24px;
+}
+
+.featured-heading h2 {
+  font-family: Georgia, "Noto Serif CJK SC", "Songti SC", serif;
+  font-weight: 500;
+  font-size: clamp(32px, 4.5vw, 56px);
+  margin: 0;
+}
+
+.featured-heading a {
+  color: #703833;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding-bottom: 4px;
+}
+
+.featured-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px clamp(14px, 3vw, 42px);
+}
+
+.featured-edition {
+  min-width: 0;
+  border-bottom: 1px solid #24372d40;
+}
+
+.featured-edition a {
+  display: block;
+}
+
+.featured-image {
+  display: grid;
+  place-items: center;
+  height: clamp(190px, 22vw, 300px);
+  padding: 15px;
+  border: 1px solid #988b713d;
+  background: #f4e8c6;
+}
+
+.featured-image img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.featured-caption {
+  padding-top: 14px;
+}
+
+.featured-id {
+  color: #793d35;
+  font: 11px ui-monospace, monospace;
+}
+
+.featured-caption h3 {
+  margin: 5px 0;
+  font-size: 18px;
+  font-weight: 550;
+}
+
+.featured-title-en {
+  display: block;
+  color: #4b5a50;
+  font-size: 13px;
+}
+
+html[lang="en"] .featured-title-en {
+  display: none;
+}
+
+.featured-edition p {
+  margin: 10px 0 15px;
+  color: #45544b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.featured-edition a:hover h3,
+.featured-edition a:focus-visible h3 {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.featured-edition a:focus-visible {
+  outline: 2px solid #793d35;
+  outline-offset: 4px;
+}
+
+.reference-catalogue {
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+
+.reference-catalogue > summary {
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .featured-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 14px;
+  }
+
+  .featured-image {
+    height: clamp(130px, 42vw, 195px);
+    padding: 10px;
+  }
+}
