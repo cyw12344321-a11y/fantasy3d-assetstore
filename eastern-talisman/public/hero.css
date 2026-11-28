@@ -1,0 +1,103 @@
+.hero {
+  grid-template-columns: minmax(250px, 0.88fr) minmax(0, 1.62fr);
+  gap: clamp(30px, 5vw, 88px);
+  height: auto;
+  min-height: min(720px, calc(100svh - 76px));
+  max-height: none;
+  padding: clamp(44px, 8vw, 120px) clamp(24px, 6vw, 100px);
+}
+
+.hero-copy {
+  position: relative;
+  inset: auto;
+  justify-self: start;
+}
+
+.hero h1 {
+  max-width: 12em;
+  margin: 16px 0;
+  font-family: Georgia, "Noto Serif CJK SC", "Songti SC", serif;
+  font-size: clamp(38px, 5.1vw, 77px);
+  line-height: 1.08;
+}
+
+.hero-copy > p:not(.eyebrow) {
+  margin: 0;
+}
+
+.hero-catalogue {
+  display: inline-block;
+  margin-top: 22px;
+  padding: 12px 0;
+  color: #e8e5d9;
+  border-color: #bc8679;
+}
+
+.hero-film {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid #e8e5d933;
+  background: #14201a;
+  box-shadow: 0 22px 64px #0c100e88;
+}
+
+.hero-film img,
+.hero-film video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-film video {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero-film video.is-playing-film {
+  opacity: 1;
+}
+
+.hero-film button {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 8px 12px;
+  color: #e8e5d9;
+  background: #111614eb;
+  border: 1px solid #e8e5d959;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.hero :focus-visible {
+  outline: 2px solid #deb29f;
+  outline-offset: 4px;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    min-height: 0;
+    padding: 28px 22px 34px;
+  }
+
+  .hero h1 {
+    font-size: clamp(35px, 8vw, 52px);
+  }
+
+  .hero-catalogue {
+    margin-top: 12px;
+  }
+
+  .hero-film {
+    aspect-ratio: 4 / 5;
+    max-width: 440px;
+  }
+}
