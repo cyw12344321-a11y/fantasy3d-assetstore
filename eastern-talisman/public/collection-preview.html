@@ -33,6 +33,7 @@ summary:hover,.item[open] summary{background:#eee7d9}
 .state,small{font-size:14px;color:var(--muted)}
 .content{padding:10px 10px 22px}
 .content p{margin:2px 0 16px}
+.edition-link{display:inline-block;margin-top:16px;padding:10px 14px;background:#24372d;color:#fffdf8;text-decoration:none;border-radius:5px}
 .figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
 figure{margin:0;border:1px solid var(--line);background:#fffdf8;min-width:0}
 .enlarge{padding:16px;width:100%;background:#f8ecc9;border:0;border-bottom:1px solid var(--line);cursor:zoom-in}
@@ -42,6 +43,7 @@ figcaption a{color:#78312c;text-underline-offset:3px}
 small{display:block}
 .empty{color:var(--muted);padding:24px}
 footer .inner{padding-top:24px;padding-bottom:25px;color:#e0ddce}
+footer a{color:#ffdfc2;margin-left:12px;text-underline-offset:3px}
 dialog{max-width:min(92%,720px);max-height:92vh;padding:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-align:center}
 dialog::backdrop{background:rgba(23,32,28,.78)}
 dialog img{display:block;max-width:100%;max-height:75vh;margin:12px auto}
@@ -380,7 +382,7 @@ summary{grid-template-columns:74px minmax(0,1fr) 18px;gap:3px 7px}summary strong
     </figure></div></div></details></section>
 <p id="empty" class="empty" hidden>No matching product ID or title.</p>
 </main>
-<footer><div class="inner">Titles reflect historical folk beliefs. Scan sources are credited on each entry.</div></footer>
+<footer><div class="inner">Titles reflect historical folk beliefs. Scan sources are credited on each entry. <a href="/orders">Your orders</a></div></footer>
 <dialog id="view" aria-labelledby="view-name"><p id="view-name"></p><img id="view-image" alt=""><form method="dialog"><button>Close</button></form></dialog>
 <script>
 const entries = Array.from(document.querySelectorAll(".item"));
@@ -388,6 +390,21 @@ const input = document.getElementById("search");
 const counter = document.getElementById("count");
 const empty = document.getElementById("empty");
 const dialog = document.getElementById("view");
+fetch("/api/available-editions").then(response => response.ok ? response.json() : { items: [] })
+  .then(({ items }) => {
+    for (const { id, price, currency } of items) {
+      const content = document.getElementById(id)?.querySelector(".content");
+      if (!content) continue;
+      const link = document.createElement("a");
+      link.href = "/editions/" + id;
+      link.textContent = `Buy A4 PDF · ${currency} ${price}`;
+      link.className = "edition-link";
+      content.append(link);
+    }
+    if (items.length) {
+      document.querySelector(".sales-note").textContent = "Verified editions are available for purchase.";
+    }
+  }).catch(() => {});
 input.addEventListener("input", () => {
   const query = input.value.trim().toLowerCase().replaceAll(" ", "");
   let count = 0;

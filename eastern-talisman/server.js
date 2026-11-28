@@ -2,6 +2,7 @@ import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { configureCommerce } from "./commerce.js";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const port = Number(process.env.PORT || 10000);
@@ -34,12 +35,13 @@ ${shell()}
 </main><footer><a class="brand" href="/"><span class="seal">東</span><span><b>東方符藏</b><small>THE EASTERN TALISMAN ARCHIVE</small></span></a><span>© 2026 EASTERN TALISMAN ARCHIVE</span><span>Digital editions only</span></footer>`);
 
 const products = JSON.parse(await readFile(join(root,"catalog.json"),"utf8"));
+const commerce = await configureCommerce(process.env);
 
 const api = async (req,res) => {
   const url = new URL(req.url, "http://localhost");
   if (url.pathname === "/healthz") { res.writeHead(200,{"content-type":"application/json","cache-control":"no-store"}); return res.end(JSON.stringify({ok:true,service:"eastern-talisman-archive"})); }
   if (url.pathname === "/api/catalog") { res.writeHead(200,{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=60"}); return res.end(JSON.stringify({items:products,total:products.length,saleable:0})); }
-  if (url.pathname === "/api/checkout" && req.method === "POST") { res.writeHead(503,{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}); return res.end(JSON.stringify({error:"Checkout is not open yet. Verified original images, print files and merchant payment configuration are required."})); }
+  if (await commerce(req, res, url)) return;
   if (url.pathname.startsWith("/designs/")) {
     const id = url.pathname.split("/").pop().toUpperCase();
     const p = products.find(x=>x.id.toUpperCase()===id);

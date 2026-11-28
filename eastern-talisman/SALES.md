@@ -1,0 +1,26 @@
+# Digital edition checkout
+
+The public collection stays in preview mode unless `ARCHIVE_SALES_ENABLED=1` and the server loads a valid private sales catalogue. Keep checkout closed while reconciling the historical product records and verifying permission to sell each prepared edition.
+
+## Deployment configuration
+
+Set these only in the service's environment and secret files.
+
+| Variable | Value |
+| --- | --- |
+| `ARCHIVE_PAYPAL_MODE` | `live` for the public site. `sandbox` is supported on localhost. |
+| `ARCHIVE_PAYPAL_CLIENT_ID`, `ARCHIVE_PAYPAL_SECRET`, `ARCHIVE_PAYPAL_MERCHANT_ID` | Credentials and merchant ID from the matching PayPal environment. |
+| `ARCHIVE_PUBLIC_ORIGIN` | The public HTTPS origin, without a path. Use the local origin for sandbox. |
+| `ARCHIVE_ORDER_SECRET` | A permanent 32-byte random secret encoded as base64url. Preserve it across releases for access to existing orders. |
+| `ARCHIVE_SALES_CONFIG` | Absolute path to the private JSON catalogue. |
+| `ARCHIVE_BUCKET`, `ARCHIVE_S3_ENDPOINT`, `ARCHIVE_S3_KEY`, `ARCHIVE_S3_SECRET` | Private S3-compatible bucket, HTTPS endpoint, and read-only keys limited to `editions/`. |
+| `ARCHIVE_S3_REGION` | Bucket region, or omit for Cloudflare R2 (`auto`). |
+
+The catalogue is a JSON array. Each approved entry needs the original `id`, verified `nameEn`, `nameZh`, `descriptionEn` and `descriptionZh`, the approved `currency` and string `price`, and a `sources` array of `{ volume, pdfPage, folio }` records. Set `approved: true` after the edition clears review. Compute `pdfSha256` from the final file and store it in the bucket at `editions/<id>/<pdfSha256>.pdf`.
+
+```sh
+node -e 'const fs = require("node:fs"); console.log(require("node:crypto").createHash("sha256").update(fs.readFileSync(process.argv[1])).digest("base64url"));' ET-001.pdf
+node --test eastern-talisman/commerce.test.js
+```
+
+The automated tests simulate PayPal replies. Before accepting live orders, complete checkout with an actual PayPal sandbox buyer and verify the resulting PDF on the matching sandbox merchant. Buyers can reopen purchases through **Your orders** in the browser they used to pay. That browser's order cookies are valid for 30 days. Pausing new orders leaves existing orders accessible if the merchant configuration and purchased PDF versions remain available.
