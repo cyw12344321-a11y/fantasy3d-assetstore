@@ -33,26 +33,7 @@ ${shell()}
 <section class="steps"><p class="eyebrow">DIGITAL EDITIONS</p><h2 data-en="Browse. Understand. Print." data-zh="浏览。了解。自行打印。">浏览。了解。自行打印。</h2><div class="stepgrid"><article><i>01</i><h3>选择图样 / Choose</h3><p>查看名称、传统作用和针对事物。</p></article><article><i>02</i><h3>获取电子版 / Download</h3><p>核验完成后开放高清 PDF 与图像下载。</p></article><article><i>03</i><h3>自行打印 / Print</h3><p>提供纸张尺寸及打印说明，不邮寄实体商品。</p></article></div></section>
 </main><footer><a class="brand" href="/"><span class="seal">東</span><span><b>東方符藏</b><small>THE EASTERN TALISMAN ARCHIVE</small></span></a><span>© 2026 EASTERN TALISMAN ARCHIVE</span><span>Digital editions only</span></footer>`);
 
-const products = [
-["T-001","治上部诸病符","Upper-Body Ailment Talisman","传统上与上部病症祈禳相关。仅作民俗图像展示，不具医疗用途。","Traditionally associated with ritual prayers concerning upper-body ailments. Not medical treatment.","上部身体不适的传统祈愿。","Traditional wishes concerning upper-body ailments.","Wellbeing"],
-["T-002","治中部诸病符","Middle-Body Ailment Talisman","传统上与中部病症祈禳相关。仅作民俗图像展示，不具医疗用途。","Traditionally associated with ritual prayers concerning middle-body ailments. Not medical treatment.","中部身体不适的传统祈愿。","Traditional wishes concerning middle-body ailments.","Wellbeing"],
-["T-003","治下部诸病符","Lower-Body Ailment Talisman","传统上与下部病症祈禳相关。仅作民俗图像展示，不具医疗用途。","Traditionally associated with ritual prayers concerning lower-body ailments. Not medical treatment.","下部身体不适的传统祈愿。","Traditional wishes concerning lower-body ailments.","Wellbeing"],
-["T-004","六甲印式样","Six Jia Seal Design","六甲神书脉络中的印式图样。","A seal design appearing in the Six Jia ritual material.","六甲仪式及符印。","Six Jia ritual and seal imagery.","Ritual"],
-["T-005","六甲纪符","Six Jia Inscribed Talisman","与六甲书符仪式相关的符式。","A talisman form associated with Six Jia ritual writing.","六甲书符仪式。","Six Jia talisman-writing rites.","Ritual"],
-["T-006","和合符式","Harmony Talisman Design","传统上与和合、关系和谐的祈愿相关。","Traditionally associated with wishes for harmony and concord.","人际和谐、家庭相处。","Interpersonal harmony and household relations.","Communication"],
-["T-007","辟怪物符","Uncanny-Beings Warding Talisman","传统信仰中用于辟除怪异、避邪的符式。","A traditional apotropaic design intended to ward off uncanny beings.","怪异、邪祟等民俗信仰对象。","Uncanny beings within folk belief.","Protection"],
-["T-008","辟灾祸符","Calamity-Averting Talisman","传统上用于祈求避灾的符式。","A traditional talisman associated with prayers for protection from calamity.","灾祸、意外等避灾祈愿。","Wishes concerning calamity and unexpected misfortune.","Protection"],
-["T-009","白鹤符","White Crane Talisman","与白鹤遁法故事中的符式相关。","A talisman form associated with the White Crane ritual narrative.","白鹤遁法的象征性图式。","Symbolic imagery within the White Crane ritual narrative.","Symbolic"],
-["T-010","行文取水符","Ritual Water-Request Dispatch Talisman","祈雨、取水仪式中使用的行文符式。","A talisman form associated with written petitions in rain-prayer and ritual water rites.","祈雨与仪式取水。","Rain-prayer and ritual water collection.","Ritual"],
-["T-011","请仙符","Invocation Talisman","传统请仙仪式中的符式。","A talisman form associated with traditional spirit-invocation rites.","请仙仪式。","Traditional invocation rites.","Ritual"],
-["T-012","开坛符","Altar-Opening Talisman","传统设坛、开坛仪式中的符式。","A talisman form associated with establishing and opening a ritual altar.","设坛、开坛仪式。","Ritual altar preparation and opening.","Ritual"],
-["T-013","太阴咒符","Lunar Invocation Talisman","与太阴信仰及相关仪式相连的符式。","A talisman form connected with lunar devotion and associated rites.","太阴相关科仪。","Rites associated with lunar devotion.","Ritual"],
-["T-014","安神符","Spirit-Calming Talisman","传统上与安神、祈求心神安宁相关。","Traditionally associated with wishes for calm and spiritual repose.","心神安宁的传统祈愿。","Traditional wishes for calm and repose.","Wellbeing"],
-["T-015","破秽符","Purification Talisman","传统上与清净、除秽仪式相关。","Traditionally associated with purification and removal-of-impurity rites.","仪式洁净、除秽。","Ritual purification and removal of impurity.","Ritual"],
-["T-016","降龙咒符","Dragon-Subduing Talisman","与降龙传说及相关仪式叙事相连。","Associated with dragon-subduing legends and related ritual narratives.","龙的神话意象。","Mythic imagery of dragons.","Symbolic"],
-["T-017","伏虎咒符","Tiger-Subduing Talisman","与伏虎传说及相关仪式叙事相连。","Associated with tiger-subduing legends and related ritual narratives.","虎的神话意象。","Mythic imagery of tigers.","Symbolic"],
-["T-018","和合秘符","Harmony Talisman","传统上与和合、关系和谐的祈愿相关。","Traditionally associated with wishes for harmony and concord.","家庭和睦、人际和谐的祈愿。","Wishes for household and interpersonal harmony.","Communication"]
-].map(([id,nameZh,nameEn,purposeZh,purposeEn,targetZh,targetEn,category])=>({id,nameZh,nameEn,purposeZh,purposeEn,targetZh,targetEn,category,review:"pending-image"}));
+const products = JSON.parse(await readFile(join(root,"catalog.json"),"utf8"));
 
 const api = async (req,res) => {
   const url = new URL(req.url, "http://localhost");
