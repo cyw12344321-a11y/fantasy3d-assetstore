@@ -52,7 +52,7 @@ const checkout = document.querySelector("#edition-checkout");
 const copyPayee = document.querySelector("#copy-payee");
 if (copyPayee && navigator.clipboard?.writeText) {
   copyPayee.hidden = false;
-  copyPayee.addEventListener("click", async () => {
+  const copyAddress = async () => {
     const status = document.querySelector("#copy-result");
     try {
       await navigator.clipboard.writeText(document.querySelector("#payee-email").textContent);
@@ -60,7 +60,9 @@ if (copyPayee && navigator.clipboard?.writeText) {
     } catch {
       status.textContent = lang === "zh" ? "请选中上方邮箱手动复制" : "Select the email address to copy it.";
     }
-  });
+  };
+  copyPayee.addEventListener("click", copyAddress);
+  document.querySelectorAll("[data-copy-payee]").forEach(link => link.addEventListener("click", copyAddress));
 }
 if (checkout) {
   fetch("/api/available-editions").then(response => {

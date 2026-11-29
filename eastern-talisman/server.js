@@ -3,10 +3,14 @@ import { readFile } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { configureCommerce } from "./commerce.js";
+import { wellbeingPaymentLink } from "./payment-link.js";
+import { configureDelivery } from "./fulfillment.js";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const port = Number(process.env.PORT || 10000);
 const manualEmail = (process.env.ARCHIVE_MANUAL_PAYPAL_EMAIL || "").trim();
+const paymentLink = wellbeingPaymentLink(process.env.ARCHIVE_T002_PAYMENT_LINK?.trim());
+const paymentDestination = paymentLink || "https://www.paypal.com/myaccount/transfer/homepage";
 if (manualEmail && !/^[a-z0-9._+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(manualEmail)) {
   throw new Error("Invalid manual PayPal email address");
 }
@@ -70,14 +74,17 @@ const manualOrder = () => `
   <section class="wellbeing-order" id="manual-order" aria-labelledby="manual-heading">
     <h2 id="manual-heading" data-en="Order by PayPal" data-zh="通过 PayPal 购买">Order by PayPal</h2>
     <p data-en="One Wellbeing Talisman PDF · US$9.90. We confirm the payment in PayPal and email the file to you." data-zh="安康符 PDF 一份，9.90 美元。我们在 PayPal 核实到账后，会把文件发到你的邮箱。">One Wellbeing Talisman PDF · US$9.90. We confirm the payment in PayPal and email the file to you.</p>
-    <dl class="payee"><dt data-en="PayPal recipient" data-zh="PayPal 收款邮箱">PayPal recipient</dt><dd><strong id="payee-email">${manualEmail}</strong>
+    <dl class="payee"><dt data-en="PayPal recipient" data-zh="PayPal 收款邮箱">PayPal recipient</dt><dd>
+      <a class="payee-link" href="${paymentDestination}" target="_blank" rel="noopener noreferrer" ${paymentLink ? "" : "data-copy-payee"}><strong id="payee-email">${manualEmail}</strong></a>
       <button type="button" id="copy-payee" data-en="Copy email" data-zh="复制邮箱" hidden>Copy email</button><span id="copy-result" role="status"></span></dd></dl>
     <ol>
-      <li data-en="Open PayPal and enter the recipient email above. Set the amount to 9.90 and choose USD." data-zh="打开 PayPal，填写上方收款邮箱，金额输入 9.90，币种选择美元 USD。">Open PayPal and enter the recipient email above. Set the amount to 9.90 and choose USD.</li>
+      ${paymentLink
+        ? '<li data-en="Open the payment link and check the recipient and the US$9.90 total." data-zh="打开付款链接，核对收款人和 9.90 美元的金额。">Open the payment link and check the recipient and the US$9.90 total.</li>'
+        : '<li data-en="Click the email address to copy it and open PayPal. Paste or enter the address, then enter 9.90 and choose USD." data-zh="点击收款邮箱即可复制地址并打开 PayPal。粘贴或输入邮箱，再填写 9.90，币种选择美元（USD）。">Click the email address to copy it and open PayPal. Paste or enter the address, then enter 9.90 and choose USD.</li>'}
       <li data-en="Choose Goods and Services. If PayPal only offers a personal transfer, contact us before paying." data-zh="选择「商品和服务」。如果只显示个人转账，请先联系卖家。">Choose Goods and Services. If PayPal only offers a personal transfer, contact us before paying.</li>
       <li data-en="In the payment note, enter T-002 and the email where you want the PDF delivered. Review the recipient and amount before sending." data-zh="在付款备注里写上 T-002 和接收 PDF 的邮箱。核对收款人和金额后付款。">In the payment note, enter T-002 and the email where you want the PDF delivered. Review the recipient and amount before sending.</li>
     </ol>
-    <a class="cta" href="https://www.paypal.com/myaccount/transfer/homepage" target="_blank" rel="noopener noreferrer" data-en="Open PayPal ↗" data-zh="打开 PayPal ↗">Open PayPal ↗</a>
+    <a class="cta" href="${paymentDestination}" target="_blank" rel="noopener noreferrer" ${paymentLink ? "" : "data-copy-payee"} data-en="${paymentLink ? "Pay US$9.90 with PayPal ↗" : "Open PayPal ↗"}" data-zh="${paymentLink ? "通过 PayPal 支付 9.90 美元 ↗" : "打开 PayPal ↗"}">${paymentLink ? "Pay US$9.90 with PayPal ↗" : "Open PayPal ↗"}</a>
     <p class="order-help"><span data-en="Already paid or missed the note? Email your PayPal transaction ID, T-002 and delivery address to the seller." data-zh="已付款需要查询，或忘记写备注？请将 PayPal 交易号、T-002 和收件邮箱发给卖家。">Already paid or missed the note? Email your PayPal transaction ID, T-002 and delivery address to the seller.</span>
       <a href="mailto:${manualEmail}?subject=T-002%20PDF%20order" data-en="Email the seller" data-zh="联系卖家">Email the seller</a></p>
   </section>`;
@@ -124,6 +131,7 @@ ${shell()}
 
 const products = JSON.parse(await readFile(join(root,"catalog.json"),"utf8"));
 const commerce = await configureCommerce(process.env, { manualWellbeing: Boolean(manualEmail) });
+const paymentNotification = configureDelivery(process.env, manualEmail);
 
 function sendVideo(req, res, data, headers) {
   const responseHeaders = { ...headers, "accept-ranges": "bytes", "content-length": data.length };
@@ -145,6 +153,7 @@ function sendVideo(req, res, data, headers) {
 
 const api = async (req,res) => {
   const url = new URL(req.url, "http://localhost");
+  if (url.pathname === "/api/paypal/ipn" && paymentNotification) return paymentNotification(req, res);
   if (url.pathname === "/healthz") { res.writeHead(200,{"content-type":"application/json","cache-control":"no-store"}); return res.end(JSON.stringify({ok:true,service:"eastern-talisman-archive"})); }
   if (url.pathname === "/api/catalog") { res.writeHead(200,{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=60"}); return res.end(JSON.stringify({items:products,total:products.length,saleable:manualEmail ? 1 : 0})); }
   if (await commerce(req, res, url)) return;

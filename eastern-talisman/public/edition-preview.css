@@ -82,6 +82,7 @@
 .payee dt { color: #c3c9be; font-size: .9rem; }
 .payee dd { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin: .4rem 0; }
 #payee-email { color: #f2d397; overflow-wrap: anywhere; user-select: all; }
+.payee-link { color: #f2d397; text-decoration: underline; text-underline-offset: .2em; }
 #copy-payee { padding: .4em .85em; font: inherit; color: #eee2ce; background: none; border: 1px solid #8b927e; border-radius: 4px; cursor: pointer; }
 .wellbeing .cta { display: inline-block; margin-top: .5rem; }
 .wellbeing .order-help { font-size: .95rem; margin-bottom: 0; }
