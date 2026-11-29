@@ -68,6 +68,20 @@ test("Wellbeing and ET-002 are distinct editions with the same price", async t =
   }
 });
 
+test("manual T-002 orders use email delivery even with automatic checkout closed", async t => {
+  const manual = await configureCommerce({}, { manualWellbeing: true });
+  const { request } = await serve(t, () => manual);
+  const response = await (await request("/api/available-editions")).json();
+  assert.deepEqual(response.items, [{ id: "T-002", price: "9.90", currency: "USD", delivery: "manual-email" }]);
+  const edition = await request("/editions/T-002");
+  assert.equal(edition.status, 303);
+  assert.equal(edition.headers.get("location"), "/designs/T-002#manual-order");
+  assert.equal((await request("/editions/ET-002")).status, 404);
+  assert.equal((await request("/api/checkout", { method: "POST" })).status, 503);
+  assert.match(await (await request("/orders")).text(), /Manual order details/);
+  assert.equal((await request("/download?token=" + orderId)).status, 404);
+});
+
 test("approved-only PayPal checkout, capture, and owner-only PDF", async t => {
   let order;
   let capture;

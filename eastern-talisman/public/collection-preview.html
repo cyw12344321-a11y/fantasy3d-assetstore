@@ -64,8 +64,8 @@ summary{grid-template-columns:42px 55px minmax(0,1fr) 18px;gap:3px 7px}.summary-
 <header><div class="inner"><a class="brand" href="/"><div aria-hidden="true">ET</div><span>Eastern Talisman Archive</span></a>
 <h1>Collection preview</h1>
 <p>Explore 30 traditional Chinese talisman designs. Open a design to enlarge the available scan and trace it to its original page.</p>
-<p class="sales-note" aria-live="polite">Digital PDFs will cost US$9.90 each. Ordering will open after the editions are verified.</p>
-<nav class="collection-nav" aria-label="Collection links"><a href="/designs/T-002">Preview the Wellbeing Talisman</a><a href="/orders">Your orders</a></nav></div></header>
+<p class="sales-note" aria-live="polite">Digital editions are US$9.90 each. See the Wellbeing Talisman page for availability and delivery details.</p>
+<nav class="collection-nav" aria-label="Collection links"><a id="wellbeing-link" href="/designs/T-002">Wellbeing Talisman · A4 PDF</a><a href="/orders">Your orders</a></nav></div></header>
 <main>
 <div class="toolbar"><label for="search">Find a product</label><input id="search" type="search" placeholder="Try ET-014 or Spirit-Summoning"><output id="count" for="search" aria-live="polite">30 products</output></div>
 <section id="catalog" aria-label="Product scan proofs"><details class="item" id="ET-001" data-term="et-001 harmony talisman">
@@ -480,6 +480,10 @@ fetch("/api/available-editions").then(response => response.ok ? response.json() 
     }
     if (items.length) {
       document.querySelector(".sales-note").textContent = "Available digital PDFs are US$9.90 each. Open an edition to order.";
+    }
+    if (items.some(item => item.id === "T-002" && item.delivery === "manual-email")) {
+      document.querySelector("#wellbeing-link").textContent = "Order the Wellbeing Talisman PDF · US$9.90";
+      document.querySelector(".sales-note").textContent = "The Wellbeing Talisman is US$9.90. Pay via PayPal and receive the PDF by email after the seller confirms payment.";
     }
   }).catch(() => {});
 input.addEventListener("input", () => {

@@ -49,6 +49,19 @@ if (language) {
 }
 
 const checkout = document.querySelector("#edition-checkout");
+const copyPayee = document.querySelector("#copy-payee");
+if (copyPayee && navigator.clipboard?.writeText) {
+  copyPayee.hidden = false;
+  copyPayee.addEventListener("click", async () => {
+    const status = document.querySelector("#copy-result");
+    try {
+      await navigator.clipboard.writeText(document.querySelector("#payee-email").textContent);
+      status.textContent = lang === "zh" ? "已复制" : "Copied";
+    } catch {
+      status.textContent = lang === "zh" ? "请选中上方邮箱手动复制" : "Select the email address to copy it.";
+    }
+  });
+}
 if (checkout) {
   fetch("/api/available-editions").then(response => {
     if (response.ok) return response.json();

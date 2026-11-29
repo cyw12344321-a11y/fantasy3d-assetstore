@@ -96,8 +96,9 @@ async function validCapture(provider, order, unit) {
   return current?.id === capture.id && matchingCapture(current, unit.amount);
 }
 
-export function createCommerce({ origin, enabled = false, entries = [], provider, readPdf, orderSecret, merchantId } = {}) {
+export function createCommerce({ origin, enabled = false, entries = [], provider, readPdf, orderSecret, merchantId, manualWellbeing = false } = {}) {
   const approved = normalizeEntries(entries);
+  if (manualWellbeing) approved.delete("T-002");
   const secure = origin?.startsWith("https:");
   const cookiePrefix = secure ? "__Host-eta-" : "eta-";
   const getOrderCookie = (req, orderId) => {
@@ -133,9 +134,11 @@ export function createCommerce({ origin, enabled = false, entries = [], provider
     const path = url.pathname;
     if (path === "/api/available-editions" && req.method === "GET") {
       const items = enabled ? Array.from(approved.values(), ({ id, price, currency }) => ({ id, price, currency })) : [];
+      if (manualWellbeing) items.push({ id: "T-002", price: editionPrice, currency: editionCurrency, delivery: "manual-email" });
       return json(res, 200, { items });
     }
     if (path.startsWith("/editions/") && req.method === "GET") {
+      if (manualWellbeing && path === "/editions/T-002") return redirect(res, "/designs/T-002#manual-order");
       const entry = enabled && approved.get(path.slice("/editions/".length));
       if (!entry) return page(res, 404, "Edition unavailable", "<p>This edition is not open for ordering.</p>");
       const sources = entry.sources.map(source => `<li>Volume ${source.volume} · PDF page ${source.pdfPage} · Folio ${escapeHtml(source.folio)}</li>`).join("");
@@ -175,9 +178,11 @@ export function createCommerce({ origin, enabled = false, entries = [], provider
         .filter(key => key.startsWith(cookiePrefix)).map(key => key.slice(cookiePrefix.length))
         .filter(orderId => orderPattern.test(orderId));
       const links = orders.map(orderId => `<li><a href="/order?token=${orderId}">PayPal order ${orderId}</a></li>`).join("");
-      return page(res, 200, "Your orders", links
-        ? `<ul>${links}</ul>`
-        : "<p>There are no recent orders in this browser.</p>");
+      const browserOrders = links ? `<ul>${links}</ul>` : "<p>There are no recent automatic checkout orders in this browser.</p>";
+      const manualHelp = manualWellbeing
+        ? '<p>For a Wellbeing Talisman paid for manually, check your delivery email. For help, contact the seller with your PayPal transaction ID. <a href="/designs/T-002#manual-order">Manual order details</a></p>'
+        : "";
+      return page(res, 200, "Your orders", browserOrders + manualHelp);
     }
     if ((path !== "/order" && path !== "/download") || !["GET", "POST"].includes(req.method)
       || (path === "/download" && req.method !== "GET")) return false;
@@ -225,9 +230,9 @@ export function createCommerce({ origin, enabled = false, entries = [], provider
   };
 }
 
-export async function configureCommerce(env) {
+export async function configureCommerce(env, { manualWellbeing = false } = {}) {
   const mode = env.ARCHIVE_PAYPAL_MODE;
-  if (!mode && env.ARCHIVE_SALES_ENABLED !== "1") return createCommerce();
+  if (!mode && env.ARCHIVE_SALES_ENABLED !== "1") return createCommerce({ manualWellbeing });
   const origin = new URL(env.ARCHIVE_PUBLIC_ORIGIN);
   const secureOrigin = origin.protocol === "https:";
   const localSandbox = mode === "sandbox" && ["localhost", "127.0.0.1"].includes(origin.hostname);
@@ -274,7 +279,7 @@ export async function configureCommerce(env) {
   }
 
   return createCommerce({
-    origin: origin.origin, enabled: env.ARCHIVE_SALES_ENABLED === "1", entries, readPdf,
+    origin: origin.origin, enabled: env.ARCHIVE_SALES_ENABLED === "1", entries, readPdf, manualWellbeing,
     provider: connectPayPal({ mode, clientId: env.ARCHIVE_PAYPAL_CLIENT_ID, secret: env.ARCHIVE_PAYPAL_SECRET }),
     orderSecret: env.ARCHIVE_ORDER_SECRET, merchantId: env.ARCHIVE_PAYPAL_MERCHANT_ID,
   });

@@ -1,6 +1,8 @@
 # Digital edition checkout
 
-The public collection stays in preview mode unless `ARCHIVE_SALES_ENABLED=1` and the server loads a valid private sales catalogue. Keep checkout closed while reconciling the historical product records and verifying permission to sell each prepared edition.
+For manual sales of the contemporary T-002 PDF, set `ARCHIVE_MANUAL_PAYPAL_EMAIL` to the seller's public PayPal email. This enables manual payment instructions and email delivery for that edition. Remove the variable to pause manual ordering. Verify a completed goods-and-services payment of USD 9.90 in the seller's PayPal activity, match the transaction to the edition and delivery email, then email the private PDF. Record the transaction ID and delivery so follow-up messages can be matched to the same order.
+
+Automatic checkout requires `ARCHIVE_SALES_ENABLED=1` and a valid private sales catalogue. Keep historical editions in preview while reconciling their product records and verifying permission to sell each prepared edition.
 
 ## Deployment configuration
 

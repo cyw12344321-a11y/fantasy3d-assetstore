@@ -67,6 +67,25 @@
   margin-top: 34px;
   max-width: 66ch;
 }
+.wellbeing-order {
+  margin-top: 32px;
+  padding: clamp(18px, 4vw, 34px);
+  border: 1px solid var(--line);
+  background: #19231e;
+  scroll-margin-top: 80px;
+}
+.wellbeing-order h2 { margin: 0; }
+.wellbeing-order :is(p, ol) { max-width: 70ch; }
+.wellbeing-order ol { padding-left: 1.45em; }
+.wellbeing-order li { padding: .25em 0 .4em .25em; line-height: 1.55; }
+.wellbeing-order .payee { margin: 1.25rem 0; }
+.payee dt { color: #c3c9be; font-size: .9rem; }
+.payee dd { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin: .4rem 0; }
+#payee-email { color: #f2d397; overflow-wrap: anywhere; user-select: all; }
+#copy-payee { padding: .4em .85em; font: inherit; color: #eee2ce; background: none; border: 1px solid #8b927e; border-radius: 4px; cursor: pointer; }
+.wellbeing .cta { display: inline-block; margin-top: .5rem; }
+.wellbeing .order-help { font-size: .95rem; margin-bottom: 0; }
+.order-help a { color: #efca9e; text-decoration: underline; }
 @media (max-width: 680px) {
   .wellbeing-intro, .wellbeing-details {
     grid-template-columns: 1fr;
