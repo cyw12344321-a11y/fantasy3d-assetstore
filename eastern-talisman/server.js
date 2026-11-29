@@ -16,7 +16,7 @@ const html = (title, body, head = "") => `<!doctype html>
 
 const shell = (active="") => `
 <header class="nav"><a class="brand" href="/"><span class="seal">東</span><span><b>東方符藏</b><small>THE EASTERN TALISMAN ARCHIVE</small></span></a>
-<nav><a href="/#collection">典藏 / Collection</a><a href="/#about">关于 / About</a><button id="language" type="button">EN / 中文</button></nav></header>`;
+<nav><a href="/collection-preview.html" data-en="Collection" data-zh="典藏">典藏</a><a href="/#about" data-en="About" data-zh="关于">关于</a><button id="language" type="button">English</button></nav></header>`;
 
 const featuredEditions = [
   { id: "ET-001", plate: "ET-001", zh: "和合符", en: "Harmony Talisman", copy: "A slender column of characters from a design traditionally associated with harmony." },
@@ -50,6 +50,7 @@ ${shell()}
 </section>
 <section id="collection" class="collection featured-collection">
   <div class="featured-heading"><h2 data-en="From the archive" data-zh="精选符图">精选符图</h2><a href="/collection-preview.html" data-en="View all 30 editions ↗" data-zh="查看全部 30 件 ↗">查看全部 30 件 ↗</a></div>
+  <p class="edition-feature"><a href="/designs/T-002" data-en="Wellbeing Talisman · preview the printable edition ↗" data-zh="安康符 · 查看可打印版本预览 ↗">安康符 · 查看可打印版本预览 ↗</a></p>
   <div class="featured-grid">${featuredEditions.map(featuredCard).join("")}</div>
 </section>
 <section id="about" class="intro"><p class="eyebrow">IMAGE · MEANING · DIGITAL EDITION</p><h2 data-en="Every mark has a context." data-zh="每一张图样，都有它的传统语境。">每一张图样，都有它的传统语境。</h2><p data-en="Each design is presented individually, with its name, customary purpose and associated concern. Bilingual editions are prepared for viewing, collecting and home printing." data-zh="每张图样独立展示名称、传统作用与对应事物，并以中英文整理，供浏览、收藏与自行打印。">每张图样独立展示名称、传统作用与对应事物，并以中英文整理，供浏览、收藏与自行打印。</p></section>
@@ -60,6 +61,42 @@ ${shell()}
 <section class="steps"><p class="eyebrow">DIGITAL EDITIONS</p><h2 data-en="Browse. Understand. Print." data-zh="浏览。了解。自行打印。">浏览。了解。自行打印。</h2><div class="stepgrid"><article><i>01</i><h3>选择图样 / Choose</h3><p>查看名称、传统作用和针对事物。</p></article><article><i>02</i><h3>获取电子版 / Download</h3><p>核验完成后开放高清 PDF 与图像下载。</p></article><article><i>03</i><h3>自行打印 / Print</h3><p>提供纸张尺寸及打印说明，不邮寄实体商品。</p></article></div></section>
 </main><footer><a class="brand" href="/"><span class="seal">東</span><span><b>東方符藏</b><small>THE EASTERN TALISMAN ARCHIVE</small></span></a><span>© 2026 EASTERN TALISMAN ARCHIVE</span><span>Digital editions only</span></footer>`,
 "<link rel=\"stylesheet\" href=\"/hero.css\"><script src=\"/hero-motion.js\" defer></script>");
+
+const wellbeingPreview = () => html("Wellbeing Talisman · 安康符 | Eastern Talisman Archive", `
+${shell()}
+<main class="detail wellbeing">
+  <a class="wellbeing-back" href="/collection-preview.html" data-en="← Browse the collection" data-zh="← 浏览典藏">← 浏览典藏</a>
+  <div class="wellbeing-intro">
+    <figure class="wellbeing-art">
+      <img src="/t-002-preview.webp" width="256" height="768" alt="黄纸上的朱砂红符纹与方印" fetchpriority="high">
+      <figcaption data-en="AI-assisted contemporary design" data-zh="AI 辅助创作的当代设计">AI 辅助创作的当代设计</figcaption>
+    </figure>
+    <div>
+      <p class="eyebrow" data-en="T-002 · EDITION PREVIEW" data-zh="T-002 · 版本预览">T-002 · 版本预览</p>
+      <h1 data-en="Wellbeing Talisman" data-zh="安康符">安康符</h1>
+      <p class="wellbeing-wish" data-en="By brush and seal, may you be well." data-zh="朱笔落，方印成，愿君安康。">朱笔落，方印成，愿君安康。</p>
+      <p data-en="A red-and-gold design for sharing a wish for health and peace. The square seal reads an kang, a Chinese wish for wellbeing." data-zh="朱砂红与纸黄相衬，方印写着「安康」，适合送给想念的人，表达平安与健康的祝愿。">朱砂红与纸黄相衬，方印写着「安康」，适合送给想念的人，表达平安与健康的祝愿。</p>
+    </div>
+  </div>
+  <section class="wellbeing-details">
+    <div>
+      <h2 data-en="What the edition includes" data-zh="版本内容">版本内容</h2>
+      <p data-en="One A4 PDF with the artwork, trim marks and an English display guide. Print in colour, keep the full sheet or trim the design to slip into a card." data-zh="一张 A4 可打印 PDF，内含符面、裁切标记与英文说明。彩色打印后可保留整页，也可以裁下符面夹入问候卡。">一张 A4 可打印 PDF，内含符面、裁切标记与英文说明。彩色打印后可保留整页，也可以裁下符面夹入问候卡。</p>
+    </div>
+    <div>
+      <h2 data-en="Price and availability" data-zh="售价与开售状态">售价与开售状态</h2>
+      <p class="wellbeing-price">US$9.90 <span data-en="per digital PDF when available" data-zh="每件数字 PDF 的开售价格">每件数字 PDF 的开售价格</span></p>
+      <p data-en="Orders have not opened. The historical source and the files for sale are still under review." data-zh="当前可浏览预览。原始出处及销售文件仍在核验，尚未开放下单。">当前可浏览预览。原始出处及销售文件仍在核验，尚未开放下单。</p>
+    </div>
+  </section>
+  <section class="wellbeing-source">
+    <h2 data-en="Historical reference" data-zh="古籍参照">古籍参照</h2>
+    <p data-en="The Wanfa guizong records an upper-body talisman under the heading 治上部諸病靈符. The Waseda copy is a reference for the historical context. The edition expresses a traditional wish for wellbeing and has no medical use." data-zh="《万法归宗》记载了题为「治上部諸病靈符」的符式。早稻田大学馆藏用于理解古籍中的语境。这个版本表达安康祝愿，没有医疗用途。">《万法归宗》记载了题为「治上部諸病靈符」的符式。早稻田大学馆藏用于理解古籍中的语境。这个版本表达安康祝愿，没有医疗用途。</p>
+    <a href="https://www.wul.waseda.ac.jp/kotenseki/html/bunko19/bunko19_f0293/index.html" data-en="View the Waseda University Library record ↗" data-zh="查看早稻田大学图书馆馆藏记录 ↗">查看早稻田大学图书馆馆藏记录 ↗</a>
+  </section>
+</main>
+<footer>© 2026 EASTERN TALISMAN ARCHIVE</footer>`,
+"<link rel=\"stylesheet\" href=\"/edition-preview.css\">");
 
 const products = JSON.parse(await readFile(join(root,"catalog.json"),"utf8"));
 const commerce = await configureCommerce(process.env);
@@ -89,6 +126,10 @@ const api = async (req,res) => {
   if (await commerce(req, res, url)) return;
   if (url.pathname.startsWith("/designs/")) {
     const id = url.pathname.split("/").pop().toUpperCase();
+    if (id === "T-002") {
+      res.writeHead(200, {"content-type": "text/html; charset=utf-8", "cache-control": "no-store"});
+      return res.end(wellbeingPreview());
+    }
     const p = products.find(x=>x.id.toUpperCase()===id);
     if (!p) { res.writeHead(404,{"content-type":"text/plain; charset=utf-8"}); return res.end("Not found"); }
     const body = `${shell()}<main class="detail"><a href="/#collection">← 返回典藏 / Back to collection</a><div class="detail-art"><span>原始图样待核验<br>ORIGINAL IMAGE PENDING REVIEW</span></div><p class="eyebrow">${p.id} / DIGITAL COLLECTION</p><h1>${p.nameZh}</h1><p class="enname">${p.nameEn}</p><h2>传统作用 / Traditional purpose</h2><p>${p.purposeZh}</p><p>${p.purposeEn}</p><h2>针对事物 / Associated concern</h2><p>${p.targetZh}</p><p>${p.targetEn}</p><div class="status">原始图样、权利状态、打印文件仍在核验。此项目目前不能购买。<br>Original image, rights and print files are under review. Not available for purchase yet.</div><p class="notice">传统用途描述反映民俗信仰，不代表经科学验证的效果。 Traditional purposes reflect customary beliefs, not scientifically established effects.</p></main><footer>© 2026 EASTERN TALISMAN ARCHIVE</footer>`;

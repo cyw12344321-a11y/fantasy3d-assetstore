@@ -14,6 +14,8 @@ header .inner{padding-top:38px;padding-bottom:44px}
 .brand{display:flex;gap:14px;align-items:center}
 .brand div{display:grid;place-items:center;border:1px solid #c47f67;width:41px;height:41px;font:17px serif;color:#efb59f}
 .brand span{letter-spacing:.16em;font-size:17px}
+.collection-nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:19px}
+.sales-note{border-left:2px solid #c47f67;padding-left:12px}
 h1{font:600 clamp(30px,6vw,53px)/1.18 "Noto Serif CJK SC","Songti SC",serif;margin:27px 0 14px}
 header p{color:#e0ddce;max-width:680px;margin:0 0 12px}
 header a{color:#ffdfc2;text-underline-offset:3px}
@@ -62,7 +64,8 @@ summary{grid-template-columns:42px 55px minmax(0,1fr) 18px;gap:3px 7px}.summary-
 <header><div class="inner"><a class="brand" href="/"><div aria-hidden="true">ET</div><span>Eastern Talisman Archive</span></a>
 <h1>Collection preview</h1>
 <p>Explore 30 traditional Chinese talisman designs. Open a design to enlarge the available scan and trace it to its original page.</p>
-<p class="sales-note">Ordering will open after the editions are verified.</p></div></header>
+<p class="sales-note" aria-live="polite">Digital PDFs will cost US$9.90 each. Ordering will open after the editions are verified.</p>
+<nav class="collection-nav" aria-label="Collection links"><a href="/designs/T-002">Preview the Wellbeing Talisman</a><a href="/orders">Your orders</a></nav></div></header>
 <main>
 <div class="toolbar"><label for="search">Find a product</label><input id="search" type="search" placeholder="Try ET-014 or Spirit-Summoning"><output id="count" for="search" aria-live="polite">30 products</output></div>
 <section id="catalog" aria-label="Product scan proofs"><details class="item" id="ET-001" data-term="et-001 harmony talisman">
@@ -476,7 +479,7 @@ fetch("/api/available-editions").then(response => response.ok ? response.json() 
       content.append(link);
     }
     if (items.length) {
-      document.querySelector(".sales-note").textContent = "Verified editions are available for purchase.";
+      document.querySelector(".sales-note").textContent = "Verified digital PDFs are available for purchase. Open an edition to see its price.";
     }
   }).catch(() => {});
 input.addEventListener("input", () => {

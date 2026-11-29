@@ -1,2 +1,67 @@
-let items=[],lang="zh",filter="All";const $=s=>document.querySelector(s);function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}function render(){const rows=filter==="All"?items:items.filter(x=>x.category===filter);$("#count").textContent=rows.length+" 项候选 / candidate entries";$("#catalog").innerHTML=rows.map(x=>`<article class="card"><div class="art"><span>原始图样待核验<br>ORIGINAL IMAGE PENDING REVIEW</span></div><div class="meta"><span>${esc(x.id)}</span><span>UNDER REVIEW</span></div><h3>${esc(lang==="zh"?x.nameZh:x.nameEn)}<small>${esc(lang==="zh"?x.nameEn:x.nameZh)}</small></h3><p><b>${lang==="zh"?"传统作用":"TRADITIONAL PURPOSE"}</b>${esc(lang==="zh"?x.purposeZh:x.purposeEn)}</p><p><b>${lang==="zh"?"针对事物":"ASSOCIATED CONCERN"}</b>${esc(lang==="zh"?x.targetZh:x.targetEn)}</p><a href="/designs/${encodeURIComponent(x.id)}">${lang==="zh"?"查看详情 ↗":"View details ↗"}</a></article>`).join("")||'<div class="loading">暂无此分类条目 / No entries in this category</div>';}
-async function init(){try{const r=await fetch("/api/catalog");if(!r.ok)throw Error();const d=await r.json();items=d.items||[];render();}catch{$("#catalog").textContent="目录暂时无法载入 / Catalogue unavailable";}}document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("selected",x===b));render();}));$("#language").addEventListener("click",()=>{lang=lang==="zh"?"en":"zh";document.documentElement.lang=lang==="zh"?"zh-CN":"en";document.querySelectorAll("[data-en][data-zh]").forEach(el=>el.textContent=el.dataset[lang]);$("#language").textContent=lang==="zh"?"EN / 中文":"中文 / EN";render();});init();
+const catalog = document.querySelector("#catalog");
+const count = document.querySelector("#count");
+const language = document.querySelector("#language");
+const filters = document.querySelectorAll("[data-filter]");
+let items = [];
+let lang = "zh";
+let filter = "All";
+let catalogReady = false;
+
+const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const escapeHtml = value => String(value).replace(/[&<>"']/g, char => entities[char]);
+
+function renderCatalog() {
+  if (!catalogReady) return;
+  const rows = filter === "All" ? items : items.filter(item => item.category === filter);
+  count.textContent = lang === "zh" ? rows.length + " 项候选" : rows.length + " reference entries";
+  catalog.innerHTML = rows.map(item => {
+    const chinese = lang === "zh";
+    return `<article class="card"><div class="art"><span>${chinese ? "原始图样待核验" : "Original image under review"}</span></div>
+      <div class="meta"><span>${escapeHtml(item.id)}</span><span>${chinese ? "核验中" : "Under review"}</span></div>
+      <h3>${escapeHtml(chinese ? item.nameZh : item.nameEn)}<small>${escapeHtml(chinese ? item.nameEn : item.nameZh)}</small></h3>
+      <p><b>${chinese ? "传统作用" : "Traditional purpose"}</b>${escapeHtml(chinese ? item.purposeZh : item.purposeEn)}</p>
+      <p><b>${chinese ? "针对事物" : "Associated concern"}</b>${escapeHtml(chinese ? item.targetZh : item.targetEn)}</p>
+      <a href="/designs/${encodeURIComponent(item.id)}">${chinese ? "查看详情 ↗" : "View details ↗"}</a></article>`;
+  }).join("") || `<div class="loading">${lang === "zh" ? "暂无此分类条目" : "No entries in this category"}</div>`;
+}
+
+function applyLanguage() {
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.querySelectorAll("[data-en][data-zh]").forEach(element => {
+    element.textContent = element.dataset[lang];
+  });
+  language.textContent = lang === "zh" ? "English" : "中文";
+  renderCatalog();
+}
+
+if (language) {
+  try {
+    if (localStorage.getItem("archive-language") === "en") lang = "en";
+  } catch {
+    // Language switching still works when site storage is disabled.
+  }
+  applyLanguage();
+  language.addEventListener("click", () => {
+    lang = lang === "zh" ? "en" : "zh";
+    try { localStorage.setItem("archive-language", lang); } catch {}
+    applyLanguage();
+  });
+}
+
+if (catalog && count) {
+  filters.forEach(button => button.addEventListener("click", () => {
+    filter = button.dataset.filter;
+    filters.forEach(option => option.classList.toggle("selected", option === button));
+    renderCatalog();
+  }));
+  fetch("/api/catalog").then(response => {
+    if (!response.ok) throw new Error("Catalogue unavailable");
+    return response.json();
+  }).then(data => {
+    items = data.items || [];
+    catalogReady = true;
+    renderCatalog();
+  }).catch(() => {
+    catalog.textContent = "目录暂时无法载入 / Catalogue unavailable";
+  });
+}
