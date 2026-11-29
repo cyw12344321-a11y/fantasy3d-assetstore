@@ -479,7 +479,7 @@ fetch("/api/available-editions").then(response => response.ok ? response.json() 
       content.append(link);
     }
     if (items.length) {
-      document.querySelector(".sales-note").textContent = "Verified digital PDFs are available for purchase. Open an edition to see its price.";
+      document.querySelector(".sales-note").textContent = "Available digital PDFs are US$9.90 each. Open an edition to order.";
     }
   }).catch(() => {});
 input.addEventListener("input", () => {

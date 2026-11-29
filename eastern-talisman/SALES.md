@@ -16,7 +16,7 @@ Set these only in the service's environment and secret files.
 | `ARCHIVE_BUCKET`, `ARCHIVE_S3_ENDPOINT`, `ARCHIVE_S3_KEY`, `ARCHIVE_S3_SECRET` | Private S3-compatible bucket, HTTPS endpoint, and read-only keys limited to `editions/`. |
 | `ARCHIVE_S3_REGION` | Bucket region, or omit for Cloudflare R2 (`auto`). |
 
-The catalogue is a JSON array. Each approved entry needs the original `id`, verified `nameEn`, `nameZh`, `descriptionEn` and `descriptionZh`, the approved `currency` and string `price`, and a `sources` array of `{ volume, pdfPage, folio }` records. Set `approved: true` after the edition clears review. Compute `pdfSha256` from the final file and store it in the bucket at `editions/<id>/<pdfSha256>.pdf`.
+The catalogue is a JSON array. Each approved entry needs the original `id`, verified `nameEn`, `nameZh`, `descriptionEn` and `descriptionZh`, and a `sources` array of `{ volume, pdfPage, folio }` records. All new purchases are USD 9.90 per PDF. The server applies this price to every approved edition, including older records with per-item prices. Existing orders retain the amount recorded by PayPal. The contemporary Wellbeing Talisman uses `T-002` and its own private PDF. The historical entry `ET-002` has a separate sales record. Set `approved: true` after the edition clears review. Compute `pdfSha256` from the final file and store it in the bucket at `editions/<id>/<pdfSha256>.pdf`.
 
 ```sh
 node -e 'const fs = require("node:fs"); console.log(require("node:crypto").createHash("sha256").update(fs.readFileSync(process.argv[1])).digest("base64url"));' ET-001.pdf

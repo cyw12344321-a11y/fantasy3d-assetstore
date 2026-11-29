@@ -53,6 +53,21 @@ test("closed site lists no editions and rejects checkout", async t => {
   assert.throws(() => createCommerce({ entries: [{ ...approved, sources: [] }] }));
 });
 
+test("Wellbeing and ET-002 are distinct editions with the same price", async t => {
+  const entries = [
+    { ...approved, id: "T-002", nameEn: "Wellbeing Talisman", currency: "EUR" },
+    { ...approved, id: "ET-002", nameEn: "Historical ET-002" },
+  ];
+  const { request } = await serve(t, origin => createCommerce({ origin, entries, enabled: true }));
+  const expected = entries.map(({ id }) => ({ id, currency: "USD", price: "9.90" }));
+  assert.deepEqual((await (await request("/api/available-editions")).json()).items, expected);
+  for (const entry of entries) {
+    const page = await (await request("/editions/" + entry.id)).text();
+    assert.ok(page.includes("<h1>" + entry.nameEn + "</h1>"));
+    assert.ok(page.includes('name="id" value="' + entry.id + '"'));
+  }
+});
+
 test("approved-only PayPal checkout, capture, and owner-only PDF", async t => {
   let order;
   let capture;
@@ -82,7 +97,7 @@ test("approved-only PayPal checkout, capture, and owner-only PDF", async t => {
         assert.equal(payload.intent, "CAPTURE");
         assert.equal(payload.payment_source.paypal.experience_context.return_url, origin + "/order");
         assert.equal(payload.payment_source.paypal.experience_context.shipping_preference, "NO_SHIPPING");
-        assert.deepEqual(payload.purchase_units[0].amount, { value: "9.50", currency_code: "USD" });
+        assert.deepEqual(payload.purchase_units[0].amount, { value: "9.90", currency_code: "USD" });
         order ??= {
           id: orderId,
           intent: "CAPTURE",
@@ -124,11 +139,12 @@ test("approved-only PayPal checkout, capture, and owner-only PDF", async t => {
   });
 
   assert.deepEqual(await (await request("/api/available-editions")).json(), {
-    items: [{ id: "ET-001", currency: "USD", price: "9.50" }],
+    items: [{ id: "ET-001", currency: "USD", price: "9.90" }],
   });
   assert.equal((await request("/editions/ET-026")).status, 404);
   const listing = await (await request("/editions/ET-001")).text();
   assert.match(listing, /A sample &lt;edition&gt; for testing/);
+  assert.match(listing, /USD 9\.90/);
   const attempt = /name="attempt" value="([A-Za-z0-9_-]{43})"/.exec(listing)[1];
   const create = (id, headers = { origin }) => request("/api/checkout", {
     method: "POST",

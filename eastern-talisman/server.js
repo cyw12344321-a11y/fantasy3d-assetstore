@@ -85,8 +85,9 @@ ${shell()}
     </div>
     <div>
       <h2 data-en="Price and availability" data-zh="售价与开售状态">售价与开售状态</h2>
-      <p class="wellbeing-price">US$9.90 <span data-en="per digital PDF when available" data-zh="每件数字 PDF 的开售价格">每件数字 PDF 的开售价格</span></p>
-      <p data-en="Orders have not opened. The historical source and the files for sale are still under review." data-zh="当前可浏览预览。原始出处及销售文件仍在核验，尚未开放下单。">当前可浏览预览。原始出处及销售文件仍在核验，尚未开放下单。</p>
+      <p class="wellbeing-price">US$9.90 <span data-en="per digital PDF" data-zh="每件数字 PDF">每件数字 PDF</span></p>
+      <p id="edition-status" data-en="Orders have not opened." data-zh="尚未开放下单。">尚未开放下单。</p>
+      <a id="edition-checkout" href="/editions/T-002" data-en="Order the printable PDF" data-zh="购买可打印 PDF" hidden>购买可打印 PDF</a>
     </div>
   </section>
   <section class="wellbeing-source">

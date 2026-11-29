@@ -3,7 +3,7 @@ const count = document.querySelector("#count");
 const language = document.querySelector("#language");
 const filters = document.querySelectorAll("[data-filter]");
 let items = [];
-let lang = "zh";
+let lang = "en";
 let filter = "All";
 let catalogReady = false;
 
@@ -36,7 +36,7 @@ function applyLanguage() {
 
 if (language) {
   try {
-    if (localStorage.getItem("archive-language") === "en") lang = "en";
+    if (localStorage.getItem("archive-language") === "zh") lang = "zh";
   } catch {
     // Language switching still works when site storage is disabled.
   }
@@ -46,6 +46,18 @@ if (language) {
     try { localStorage.setItem("archive-language", lang); } catch {}
     applyLanguage();
   });
+}
+
+const checkout = document.querySelector("#edition-checkout");
+if (checkout) {
+  fetch("/api/available-editions").then(response => {
+    if (response.ok) return response.json();
+  }).then(data => {
+    if (data?.items?.some(item => item.id === "T-002")) {
+      document.querySelector("#edition-status").hidden = true;
+      checkout.hidden = false;
+    }
+  }).catch(() => {});
 }
 
 if (catalog && count) {

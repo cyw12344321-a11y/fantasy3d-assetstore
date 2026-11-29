@@ -4,13 +4,13 @@ import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { connectPayPal } from "./paypal.js";
 
 const catalogue = "/collection-preview.html";
-const itemPattern = /^ET-(?:00[1-9]|0[12][0-9]|030)$/;
+const itemPattern = /^(?:ET-(?:00[1-9]|0[12][0-9]|030)|T-002)$/;
 const orderPattern = /^[A-Z0-9]{17}$/;
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 const assetLimit = 16 * 1024 * 1024;
 const sha256 = value => createHash("sha256").update(value).digest("base64url");
-const currencies = new Set("AUD BRL CAD CNY CZK DKK EUR HKD HUF ILS JPY MYR MXN TWD NZD NOK PHP PLN GBP SGD SEK CHF THB USD".split(" "));
-const integerCurrencies = new Set(["HUF", "TWD", "JPY"]);
+const editionPrice = "9.90";
+const editionCurrency = "USD";
 const noCache = {
   "cache-control": "no-store",
   "referrer-policy": "no-referrer",
@@ -68,17 +68,15 @@ function normalizeEntries(entries) {
       && entry.sources.every(source => Number.isInteger(source.volume) && source.volume >= 1
         && source.volume <= 5 && Number.isInteger(source.pdfPage) && source.pdfPage > 0
         && typeof source.folio === "string" && source.folio.trim());
-    const decimals = integerCurrencies.has(entry.currency) ? "" : "\\.\\d{2}";
-    const validAmount = typeof entry.price === "string"
-      && new RegExp(`^(?:0|[1-9]\\d{0,5})${decimals}$`).test(entry.price)
-      && Number(entry.price) > 0;
     if (!itemPattern.test(entry.id) || approved.has(entry.id) || !validSources
       || texts.some(key => typeof entry[key] !== "string" || !entry[key].trim())
-      || entry.nameEn.length > 110 || typeof entry.pdfSha256 !== "string" || !tokenPattern.test(entry.pdfSha256)
-      || !currencies.has(entry.currency) || !validAmount) {
+      || entry.nameEn.length > 110 || typeof entry.pdfSha256 !== "string" || !tokenPattern.test(entry.pdfSha256)) {
       throw new Error("Invalid approved edition in sales catalogue");
     }
-    approved.set(entry.id, { ...entry, amount: { value: entry.price, currency_code: entry.currency } });
+    approved.set(entry.id, {
+      ...entry, price: editionPrice, currency: editionCurrency,
+      amount: { value: editionPrice, currency_code: editionCurrency },
+    });
   }
   return approved;
 }
@@ -144,7 +142,7 @@ export function createCommerce({ origin, enabled = false, entries = [], provider
       return page(res, 200, escapeHtml(entry.nameEn), `
 <p>${escapeHtml(entry.nameZh)}</p><p>${escapeHtml(entry.descriptionEn)}</p><p lang="zh">${escapeHtml(entry.descriptionZh)}</p>
 <h2>Archival sources</h2><ul>${sources}</ul>
-<p>A4, 300 DPI digital PDF. This purchase includes a digital file only.</p><p>${escapeHtml(entry.currency + " " + entry.price)}</p>
+<p>A4 printable PDF · digital download.</p><p>${escapeHtml(entry.currency + " " + entry.price)}</p>
 <form method="post" action="/api/checkout"><input type="hidden" name="id" value="${entry.id}">
 <input type="hidden" name="attempt" value="${randomBytes(32).toString("base64url")}">
 <button class="cta">Continue to PayPal</button></form>`);
